@@ -102,7 +102,7 @@ Their titles and base URIs are provided below for convenience.
 | http-flask-calculator                       | [`https://plugfest.thingweb.io/http-flask-calculator`](https://plugfest.thingweb.io/http-flask-calculator)                                             |
 | http-data-schema-thing                      | [`https://plugfest.thingweb.io/http-data-schema-thing`](https://plugfest.thingweb.io/http-data-schema-thing)                                           |
 | smart-home-simple-coffee-machine            | [`https://plugfest.thingweb.io/smart-home-simple-coffee-machine`](https://plugfest.thingweb.io/smart-home-simple-coffee-machine)                       |
-| counter                                     | (`https://plugfest.thingweb.io/counter`](https://plugfest.thingweb.io/counter)                                                                         |
+| counter                                     | [`https://plugfest.thingweb.io/counter`](https://plugfest.thingweb.io/counter)                                                                         |
 | smart-home-smart-clock                      | `coap://plugfest.thingweb.io:5685/smart-home-smart-clock`                                                                                              |
 | coap-calculator-simple                      | `coap://plugfest.thingweb.io:5683/coap-calculator-simple`                                                                                              |
 | coap-calculator-content-negotiation         | `coap://plugfest.thingweb.io:5684/coap-calculator-content-negotiation`                                                                                 |
