@@ -3,13 +3,12 @@ FROM node:18-alpine
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
+COPY ./http/ts/package*.json ./
 
-# Install dependencies
-RUN npm install
+RUN npm pkg delete dependencies.test-things && rm -f package-lock.json && npm install --include=dev
 
 # Copy source code
-COPY . .
+COPY ./http/ts .
 
 # Build TypeScript
 RUN npm run build

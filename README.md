@@ -69,23 +69,47 @@ If you are going to add a completely new Thing:
 2. Add your Thing Model under the previously created directory and name it such as `<your_thing_name>.tm.json`.
 3. Follow the steps above to add your protocol and programming language/framework.
 
+**TypeScript Tracing Integration:**
+Wrap your WoT Thing with auto-tracing to get detailed OpenTelemetry spans for validation, processing, and database operations:
+
+```typescript
+import { createAutoTracedThing, TracedBusinessLogic } from "../../util/dist/auto-tracing";
+const tracedThing = createAutoTracedThing(thing);
+
+// Property writes get ".read" suffix
+tracedThing.setPropertyReadHandler("allAvailableResources", async (options) => {
+    return getResources(); // Span: "allAvailableResources.read"
+});
+
+// Property writes get ".write" suffix
+tracedThing.setPropertyWriteHandler("servedCounter", async (value) => {
+    updateCounter(value); // Span: "servedCounter.write"
+});
+```
+
 ## Current Devices
 
 The table below contains the public base URIs of the Things used for protocol testing.
 For HTTP and CoAP Things, the base URL also contains the TD.
 Also see [Mashup Things](./mashups/smart-home/README.md), which are useful when combined together and are not necessarily developed for protocol testing.
+Their titles and base URIs are provided below for convenience.
 
 | Thing Title                                 | Base URI                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------------- |
-| http-advanced-coffee-machine                | `http://plugfest.thingweb.io/http-advanced-coffee-machine`                |
-| coap-calculator-simple                      |                                                                           |
-| coap-calculator-content-negotiation         |                                                                           |
-| http-express-calculator-simple              | `http://plugfest.thingweb.io/http-express-calculator-simple`              |
-| http-express-calculator-content-negotiation | `http://plugfest.thingweb.io/http-express-calculator-content-negotiation` |
-| http-flask-calculator                       | `http://plugfest.thingweb.io/http-flask-calculator`                       |
-| mqtt-calculator                             |                                                                           |
+| http-advanced-coffee-machine                | `https://plugfest.thingweb.io/http-advanced-coffee-machine`               |
+| http-express-calculator-simple              | `https://plugfest.thingweb.io/http-express-calculator-simple`             |
+| http-express-calculator-content-negotiation | `https://plugfest.thingweb.io/http-express-calculator-content-negotiation`|
+| http-flask-calculator                       | `https://plugfest.thingweb.io/http-flask-calculator`                      |
+| http-data-schema-thing                      | `https://plugfest.thingweb.io/http-data-schema-thing`                     |
+| smart-home-simple-coffee-machine            | `https://plugfest.thingweb.io/smart-home-simple-coffee-machine`           |
+| counter                                     | `https://plugfest.thingweb.io/counter`                                    |
+| smart-home-smart-clock                      | `coap://plugfest.thingweb.io:5685/smart-home-smart-clock`                 |
+| coap-calculator-simple                      | `coap://plugfest.thingweb.io:5683/coap-calculator-simple`                 |
+| coap-calculator-content-negotiation         | `coap://plugfest.thingweb.io:5684/coap-calculator-content-negotiation`    |
+| mqtt-calculator                             | `mqtt://plugfest.thingweb.io/mqtt-calculator`                             |
+| smart-home-presence-sensor                  | `mqtt://plugfest.thingweb.io/smart-home-presence-sensor`                  |
 | modbus-elevator                             |                                                                           |
-| http-data-schema-thing                      | `http://plugfest.thingweb.io/http-data-schema-thing`                      |
+
 
 ### Advanced Coffee Machine
 
@@ -139,8 +163,7 @@ If you want to build and run the Things from your local source code (for develop
 1. Make sure you have Docker and Docker Compose installed.
 2. From the project root, run:
     ```sh
-    docker-compose -f docker-compose-things-local.yml build
-    docker-compose -f docker-compose-things-local.yml up
+    docker compose --env-file .env.local -f docker-compose-things-local.yml up --build
     ```
 3. The Things will be accessible at the same local URLs as below (e.g., `http://localhost/http-advanced-coffee-machine`).
 
@@ -178,3 +201,24 @@ docker buildx build \
 For running the things separately, using their `Dockerfile`'s, `docker build -t <image-tag> -f ./Dockerfile ../../` command must be used to give the context to be able to copy `tm.json` into the container.
 
 For Node.js-based devices, we use npm workspaces and running `npm install` at the root directory installs all the packages needed for every device. After packages are installed, running `node main.js` would run the thing. For port configuration, running either `node main.js -p 1000` or `node main.js --port 1000` would start the thing on port 1000.
+
+## Tracing
+
+Distributed tracing is enabled using OpenTelemetry and Jaeger. To view all traces and logs, open [http://localhost:8084](http://localhost:8084) in your browser (Jaeger UI). Traces are sent to the Jaeger collector on port 8085.
+
+Enhanced auto-tracing automatically injects `TracedBusinessLogic` for detailed span creation without redundancy. Function signatures determine tracing mode.
+
+Also, there is comprehensive test suites that are also traced and visible in Jaeger:
+
+-   **Thing Description (TD) validation tests** - Test if the exposed TD is valid according to W3C WoT standards
+-   **Thing Model (TM) validation tests** - Validate the Thing Model against the schema
+-   **Integration tests** - Test actual interactions with the Things
+
+When tests run, they appear in Jaeger with clear span names like `td.test` or `tm.test`. Failed tests show up as **error spans** with red highlighting in the Jaeger UI, making it easy to:
+
+-   **Debug test failures** by examining the error details and stack traces in span logs
+-   **Track test performance** and identify slow validation steps
+-   **Monitor CI/CD pipelines** by observing test execution patterns
+-   **Correlate test failures** with specific Thing operations or configurations
+
+Test spans include detailed attributes about what was validated, error messages for failures, and timing information for performance analysis.
