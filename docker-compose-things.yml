@@ -1,6 +1,6 @@
 services:
     coap-calculator-simple:
-        image: thingweb/test-things-coap-calculator-simple
+        image: ghcr.io/eclipse-thingweb/test-things-coap-calculator-simple:latest
         labels:
             - traefik.udp.routers.coap-calculator-simple.entrypoints=coap-calculator-simple
             - traefik.udp.services.coap-calculator-simple.loadbalancer.server.port=${COAP_SIMPLE_PORT_OUT}
@@ -19,7 +19,7 @@ services:
         networks:
             - things_network
     coap-calculator-content-negotiation:
-        image: thingweb/test-things-coap-calculator-content-negotiation
+        image: ghcr.io/eclipse-thingweb/test-things-coap-calculator-content-negotiation:latest
         labels:
             - traefik.udp.routers.coap-calculator-content-negotiation.entrypoints=coap-calculator-content-negotiation
             - traefik.udp.services.coap-calculator-content-negotiation.loadbalancer.server.port=${COAP_NEGOTIATION_PORT_OUT}
@@ -38,7 +38,7 @@ services:
         networks:
             - things_network
     http-express-calculator-simple:
-        image: thingweb/test-things-http-express-calculator-simple
+        image: ghcr.io/eclipse-thingweb/test-things-http-express-calculator-simple:latest
         labels:
             - traefik.http.routers.http-express-calculator-simple.rule=PathPrefix(`/http-express-calculator-simple`)
             - traefik.http.routers.http-express-calculator-simple.entrypoints=web
@@ -65,7 +65,11 @@ services:
                     cpus: "0.01"
                     memory: 128M
         healthcheck:
-            test: wget --no-verbose --tries=1 --spider https://${STACK_HOSTNAME}:${SECURE_WEB_PORT_OUT}/http-express-calculator-simple
+            test:
+                [
+                    "CMD-SHELL",
+                    "wget --no-verbose --tries=1 --spider http://127.0.0.1:${SECURE_WEB_PORT_OUT}/http-express-calculator-simple",
+                ]
             interval: ${HC_INTERVAL}
             timeout: ${HC_TIMEOUT}
             retries: ${HC_RETRIES}
@@ -73,7 +77,7 @@ services:
         networks:
             - things_network
     http-express-calculator-content-negotiation:
-        image: thingweb/test-things-http-express-calculator-content-negotiation
+        image: ghcr.io/eclipse-thingweb/test-things-http-express-calculator-content-negotiation:latest
         labels:
             - traefik.http.routers.http-express-calculator-content-negotiation.rule=PathPrefix(`/http-express-calculator-content-negotiation`)
             - traefik.http.routers.http-express-calculator-content-negotiation.entrypoints=web
@@ -97,7 +101,11 @@ services:
                     cpus: "0.01"
                     memory: 128M
         healthcheck:
-            test: wget --no-verbose --tries=1 --spider https://${STACK_HOSTNAME}:${SECURE_WEB_PORT_OUT}/http-express-calculator-content-negotiation
+            test:
+                [
+                    "CMD-SHELL",
+                    "wget --no-verbose --tries=1 --spider http://127.0.0.1:${SECURE_WEB_PORT_OUT}/http-express-calculator-content-negotiation",
+                ]
             interval: ${HC_INTERVAL}
             timeout: ${HC_TIMEOUT}
             retries: ${HC_RETRIES}
@@ -105,7 +113,7 @@ services:
         networks:
             - things_network
     http-flask-calculator:
-        image: thingweb/test-things-flask-calculator
+        image: ghcr.io/eclipse-thingweb/test-things-flask-calculator:latest
         labels:
             - traefik.http.routers.http-flask-calculator.rule=PathPrefix(`/http-flask-calculator`)
             - traefik.http.routers.http-flask-calculator.entrypoints=web
@@ -128,7 +136,17 @@ services:
                     cpus: "0.01"
                     memory: 128M
         healthcheck:
-            test: wget --no-verbose --tries=1 --spider https://${STACK_HOSTNAME}:${SECURE_WEB_PORT_OUT}/http-flask-calculator
+            test:
+                [
+                    "CMD",
+                    "wget",
+                    "--no-verbose",
+                    "--tries=1",
+                    "--timeout=5",
+                    "--spider",
+                    "--no-check-certificate",
+                    "http://127.0.0.1:${SECURE_WEB_PORT_OUT}/http-flask-calculator",
+                ]
             interval: ${HC_INTERVAL}
             timeout: ${HC_TIMEOUT}
             retries: ${HC_RETRIES}
@@ -136,7 +154,7 @@ services:
         networks:
             - things_network
     mqtt-calculator:
-        image: thingweb/test-things-mqtt-calculator
+        image: ghcr.io/eclipse-thingweb/test-things-mqtt-calculator:latest
         environment:
             - BROKER_URI=${BROKER_URI}
             - LOKI_HOSTNAME=${LOKI_HOSTNAME}
@@ -153,7 +171,7 @@ services:
         networks:
             - things_network
     modbus-elevator:
-        image: thingweb/test-things-modbus-elevator
+        image: ghcr.io/eclipse-thingweb/test-things-modbus-elevator:latest
         labels:
             - traefik.tcp.routers.modbus-elevator.entrypoints=modbus-elevator
             - traefik.tcp.routers.modbus-elevator.rule=HostSNI(`*`)
@@ -170,7 +188,7 @@ services:
         networks:
             - things_network
     http-advanced-coffee-machine:
-        image: thingweb/test-things-http-advanced-coffee-machine
+        image: ghcr.io/eclipse-thingweb/test-things-http-advanced-coffee-machine:latest
         labels:
             - traefik.http.routers.http-advanced-coffee-machine.rule=PathPrefix(`/http-advanced-coffee-machine`)
             - traefik.http.routers.http-advanced-coffee-machine.entrypoints=web
@@ -196,7 +214,7 @@ services:
         networks:
             - things_network
     http-data-schema-thing:
-        image: thingweb/test-things-http-data-schema-thing
+        image: ghcr.io/eclipse-thingweb/test-things-http-data-schema-thing:latest
         labels:
             - traefik.http.routers.http-data-schema-thing.rule=PathPrefix(`/http-data-schema-thing`)
             - traefik.http.routers.http-data-schema-thing.entrypoints=web
@@ -223,7 +241,7 @@ services:
         networks:
             - things_network
     counter-thing:
-        image: thingweb/test-things-counter
+        image: ghcr.io/eclipse-thingweb/test-things-counter:latest
         labels:
             - traefik.http.routers.counter-thing.rule=Host(`${STACK_HOSTNAME}`) && PathPrefix(`/counter`)
             - traefik.http.routers.counter-thing.entrypoints=web
@@ -251,7 +269,7 @@ services:
         networks:
             - things_network
     smart-home-presence-sensor:
-        image: thingweb/test-things-smart-home-presence-sensor
+        image: ghcr.io/eclipse-thingweb/test-things-smart-home-presence-sensor:latest
         restart: on-failure
         environment:
             - PRESENCE_SENSOR_BROKER_URI=${BROKER_URI}
@@ -267,7 +285,7 @@ services:
         networks:
             - things_network
     smart-home-simple-coffee-machine:
-        image: thingweb/test-things-smart-home-simple-coffee-machine
+        image: ghcr.io/eclipse-thingweb/test-things-smart-home-simple-coffee-machine:latest
         labels:
             # TD is not exposed since it contains hostname that cannot be accessed outside the docker network
             - traefik.http.routers.smart-home-simple-coffee-machine.rule=PathRegexp(`/smart-home-simple-coffee-machine/.+`)
@@ -295,7 +313,7 @@ services:
         networks:
             - things_network
     smart-home-smart-clock:
-        image: thingweb/test-things-smart-home-smart-clock
+        image: ghcr.io/eclipse-thingweb/test-things-smart-home-smart-clock:latest
         labels:
             - traefik.udp.routers.smart-home-smart-clock.entrypoints=smart-home-smart-clock
             - traefik.udp.services.smart-home-smart-clock.loadbalancer.server.port=${SMART_HOME_SMART_CLOCK_PORT_OUT}
@@ -317,7 +335,7 @@ services:
         networks:
             - things_network
     smart-home-mashup:
-        image: thingweb/test-things-smart-home-main
+        image: ghcr.io/eclipse-thingweb/test-things-smart-home-main:latest
         environment:
             - SIMPLE_COFFEE_MACHINE_PROTOCOL=https
             - SIMPLE_COFFEE_MACHINE_HOSTNAME=${STACK_HOSTNAME}
